@@ -1,6 +1,7 @@
 // Opferchat: Benachrichtigungen und schneller Start.
 // Die Seite kommt sofort aus dem Speicher, gleichzeitig wird die neueste Version geladen.
 // Ist sie neu, bekommt die offene App Bescheid und lädt beim nächsten Wechsel neu.
+// v59: Logos der App-Tags (apps.webp) werden einmal geladen und gespeichert.
 // v58: Firebase-Bibliotheken (feste Version) werden einmal gespeichert und danach nicht mehr geladen.
 //      Vor dem Neuladen nach einem Update holt der Worker zuerst die neue Version.
 const C='oc-page-1',S='oc-static-1',FB='https://www.gstatic.com/firebasejs/';
@@ -21,6 +22,9 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await 
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
   if(r.url.startsWith(FB)){e.respondWith((async()=>{let c=null;try{c=await caches.open(S);const hit=await c.match(r.url);if(hit)return hit}catch(x){}
       const res=await fetch(r);if(c&&(res.ok||res.type==='opaque'))c.put(r.url,res.clone()).catch(()=>{});return res})());return}
+  // v59: Logos der App-Tags (Datei mit Versionsnummer) einmal laden, dann aus dem Speicher
+  if(/\/apps\.webp\?v=/.test(r.url)){e.respondWith((async()=>{let c=null;try{c=await caches.open(S);const hit=await c.match(r.url);if(hit)return hit}catch(x){}
+      const res=await fetch(r);if(c&&res.ok){c.put(r.url,res.clone()).catch(()=>{});c.keys().then(ks=>ks.forEach(k=>{if(/\/apps\.webp\?v=/.test(k.url)&&k.url!==r.url)c.delete(k)})).catch(()=>{})}return res})());return}
   if(r.mode!=='navigate')return;
   const u=new URL(r.url);if(u.origin!==location.origin)return;const b=base();
   if(u.pathname!==b&&u.pathname!==b+'index.html')return;
