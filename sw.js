@@ -1,4 +1,4 @@
-// Opferchat: Benachrichtigungen und schneller Start.
+// Ockerchat: Benachrichtigungen und schneller Start.
 // Die Seite kommt sofort aus dem Speicher, gleichzeitig wird die neueste Version geladen.
 // Ist sie neu, bekommt die offene App Bescheid und lädt beim nächsten Wechsel neu.
 // v59: Logos der App-Tags (apps.webp) werden einmal geladen und gespeichert.
